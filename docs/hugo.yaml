@@ -1,0 +1,92 @@
+# Guida utente di CablePeek per Intel e Apple Silicon (Hugo + Hextra).
+# Anteprima locale:  cd docs && hugo server   →  http://localhost:1313/cablepeek/
+# Le immagini e la GIF nella radice di docs/ servono al README originale: Hugo le ignora.
+baseURL: https://zufolo441.github.io/cablepeek/
+title: CablePeek
+enableRobotsTXT: true
+disableKinds: [taxonomy, term]
+
+module:
+  imports:
+    - path: github.com/imfing/hextra
+
+defaultContentLanguage: en
+languages:
+  en:
+    label: English
+    weight: 1
+    title: CablePeek – User Guide
+    menus:
+      main:
+        - name: Guide
+          pageRef: /docs
+          weight: 1
+        - name: Releases
+          url: https://github.com/zufolo441/cablepeek/releases
+          weight: 2
+        - name: Search
+          weight: 3
+          params:
+            type: search
+        - name: GitHub
+          weight: 4
+          url: https://github.com/zufolo441/cablepeek
+          params:
+            icon: github
+  it:
+    label: Italiano
+    weight: 2
+    title: CablePeek – Guida utente
+    menus:
+      main:
+        - name: Guida
+          pageRef: /docs
+          weight: 1
+        - name: Release
+          url: https://github.com/zufolo441/cablepeek/releases
+          weight: 2
+        - name: Cerca
+          weight: 3
+          params:
+            type: search
+        - name: GitHub
+          weight: 4
+          url: https://github.com/zufolo441/cablepeek
+          params:
+            icon: github
+
+markup:
+  goldmark:
+    renderer:
+      unsafe: true
+  highlight:
+    noClasses: false
+
+params:
+  # Versione dell'app descritta dalla guida: aggiornala insieme a CFBundleShortVersionString in build.sh.
+  appVersion: "0.16.1"
+  description: CablePeek – USB-C link speed and charging power next to the port, on Intel and Apple Silicon Macs.
+  navbar:
+    displayTitle: true
+    displayLogo: true
+    logo:
+      path: images/icon.png
+      dark: images/icon.png
+      width: 28
+      height: 28
+  page:
+    width: normal
+  theme:
+    default: system
+    displayToggle: true
+  footer:
+    enable: true
+    displayCopyright: true
+    displayPoweredBy: true
+  search:
+    enable: true
+    type: flexsearch
+    flexsearch:
+      index: content
+  editURL:
+    enable: false

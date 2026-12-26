@@ -468,9 +468,9 @@ struct Glass: ViewModifier {
         a.addButton(withTitle: L("Issue öffnen", "Open issue", "打开 GitHub Issue"))
         a.addButton(withTitle: L("OK", "OK", "好"))
         NSApp.activate(ignoringOtherApps: true)
-        if a.runModal() == .alertFirstButtonReturn { NSWorkspace.shared.open(URL(string: "https://github.com/diegobruegger-prog/cablepeek/issues/new")!) }
+        if a.runModal() == .alertFirstButtonReturn { NSWorkspace.shared.open(URL(string: "https://github.com/zufolo441/cablepeek/issues/new")!) }
     }
-    @objc func coffee() { NSWorkspace.shared.open(URL(string: "https://buymeacoffee.com/diegoespresso")!) }
+    @objc func coffee() { NSWorkspace.shared.open(URL(string: "https://buymeacoffee.com/zufolo441")!) }
     @objc func autoUpdate() { Update.enabled.toggle() }
     @objc func updates() {
         Task {

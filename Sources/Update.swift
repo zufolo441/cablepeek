@@ -2,16 +2,18 @@ import AppKit
 import CryptoKit
 
 /// Automatic updates: checks GitHub daily, downloads only newer versions, and installs only
-/// versions signed with Diego's key. The private key is not on GitHub.
+/// versions signed with the update key. The private key is not on GitHub.
+/// Intel/universal fork (zufolo441/cablepeek): own releases and own key, so the upstream
+/// Apple Silicon-only builds are never installed over it.
 /// No information about the Mac is sent.
 @MainActor enum Update {
-    static let publicKey = "IS1P7wj/2w/SZ55SbBeegivm7FrkMBk4viDslSfdgRc="
+    static let publicKey = "nEeoGG5bDmPZapCmPyHjUTOewKLa8ygdXUjLtODUIiE="
     #if TESTFEED
     static let base = ProcessInfo.processInfo.environment["FEED"]!
     #else
-    static let base = "https://github.com/diegobruegger-prog/cablepeek/releases/latest/download"
+    static let base = "https://github.com/zufolo441/cablepeek/releases/latest/download"
     #endif
-    static let page = URL(string: "https://github.com/diegobruegger-prog/cablepeek/releases/latest")!
+    static let page = URL(string: "https://github.com/zufolo441/cablepeek/releases/latest")!
     struct Feed: Decodable { var version: String; var sig: String }
     struct Failed: Error { var why: String; init(_ w: String) { why = w } }
 

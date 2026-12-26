@@ -2,8 +2,12 @@
 !/.gitignore
 !/Sources/
 !/build.sh
+!/scripts/
 !/AppIcon.icns
 !/README.md
+!/README.it.md
+!/CHANGELOG.md
+!/CHANGELOG.it.md
 !/LICENSE
 !/docs/
 !/CONTRIBUTING.md

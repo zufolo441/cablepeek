@@ -4,9 +4,9 @@ cd "${0:h}"
 A=CablePeek.app/Contents; mkdir -p $A/MacOS
 cat > $A/Info.plist <<'P'
 <?xml version="1.0" encoding="UTF-8"?><plist version="1.0"><dict>
-<key>CFBundleIdentifier</key><string>ch.diegobrugger.cablepeek</string>
+<key>CFBundleIdentifier</key><string>eu.zacware.CablePeek</string>
 <key>CFBundleName</key><string>CablePeek</string><key>CFBundleExecutable</key><string>CablePeek</string>
-<key>CFBundlePackageType</key><string>APPL</string><key>CFBundleShortVersionString</key><string>0.16</string>
+<key>CFBundlePackageType</key><string>APPL</string><key>CFBundleShortVersionString</key><string>0.16.1</string>
 <key>LSMinimumSystemVersion</key><string>14.0</string><key>CFBundleIconFile</key><string>AppIcon</string><key>NSHumanReadableCopyright</key><string>CablePeek</string><key>LSUIElement</key><true/></dict></plist>
 P
 mkdir -p $A/Resources; cp AppIcon.icns $A/Resources/
@@ -16,7 +16,12 @@ if [[ -z $DEVELOPER_DIR && $(xcode-select -p 2>/dev/null) == */CommandLineTools 
   [[ -z $X && -d /Applications/Xcode.app ]] && X=/Applications/Xcode.app
   [[ -n $X ]] && export DEVELOPER_DIR=$X/Contents/Developer && echo "Building with $X"
 fi
-swiftc -O -swift-version 5 -parse-as-library -target ${ARCH:-$(uname -m)}-apple-macos14.0 Sources/*.swift -o $A/MacOS/CablePeek
+# Universal binary (Apple Silicon + Intel) by default; ARCH=arm64 or ARCH=x86_64 builds only one.
+mkdir -p build/arch
+for arch in ${=ARCH:-arm64 x86_64}; do
+  swiftc -O -swift-version 5 -parse-as-library -target $arch-apple-macos14.0 Sources/*.swift -o build/arch/CablePeek-$arch
+done
+lipo -create build/arch/CablePeek-* -output $A/MacOS/CablePeek && rm -rf build/arch
 # With a Developer ID certificate in the keychain: real signature with hardened runtime (needed for notarization). Otherwise ad hoc.
 ID=$(security find-identity -v -p codesigning | sed -n 's/.*"\(Developer ID Application: .*\)"/\1/p' | head -1)
 if [[ -n $ID ]]; then

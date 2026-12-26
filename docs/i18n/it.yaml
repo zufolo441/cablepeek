@@ -1,0 +1,2 @@
+copyright: "© 2026 Francesco Consumi · Basato su CablePeek di diegobruegger-prog · Licenza MIT"
+guideVersion: "Guida aggiornata alla versione {{ .Version }}"

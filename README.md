@@ -1,65 +1,62 @@
-# CablePeek
+# CablePeek for Intel and Apple Silicon
 
-A small Mac app that shows the USB-C link speed, or the charging power, at the screen edge next to the port when you plug something in. It stays for four seconds. Hover at that edge to see it again or eject the drive.
+🇬🇧 English · [🇮🇹 Italiano](README.it.md)
 
-![Animation: a slow cable shows 480 Mb/s, a fast one 10 Gb/s, a charger 96 W, then the drive is ejected from the card](docs/cablepeek.gif)
+A fork of **[CablePeek](https://github.com/diegobruegger-prog/cablepeek)** by diegobruegger-prog, the menu bar app
+that shows the USB-C link speed or the charging power at the screen edge, next to the port.
+For what CablePeek does and how it works, see the [original project](https://github.com/diegobruegger-prog/cablepeek).
 
-*Illustration, not a screen recording. The texts are the ones the app shows.*
+This fork adds **Intel Mac support** (macOS 14 Sonoma or later) and ships a universal app.
 
-Download: https://cablepeek.pages.dev or the [latest release](../../releases/latest).
+**📖 User guide: <https://zufolo441.github.io/cablepeek/>**
 
-Or with Homebrew:
+![A slow cable shows 480 Mb/s, a fast one 10 Gb/s, a charger 96 W, then the drive is ejected](docs/cablepeek.gif)
+
+## What's different from the original
+
+- **Intel Macs**: a separate path reads the ports from the USB controller, where the original relies on data that
+  macOS provides only on Apple Silicon. Link speed, hubs, drives, eject and displays work; the cable chip, per-port
+  charging on Macs with several ports and port power output are not available on Intel; Thunderbolt link speed
+  is not wired up yet. Details and verified models: [Intel Macs](https://zufolo441.github.io/cablepeek/docs/intel/).
+- **Universal app** (Intel + Apple Silicon). On Apple Silicon it behaves like the original.
+- **Italian interface**, in addition to the original languages.
+- **Own releases and updates**: automatic updates come only from this repository's releases, signed with this
+  fork's Ed25519 key, so the original's Apple Silicon-only builds are never installed over it.
+  Bundle identifier `eu.zacware.CablePeek`.
+- **Builds with Xcode 16**, so also on Intel Macs with Sonoma; Liquid Glass needs Xcode 26.
+
+## Installation
 
 ```sh
-brew install --cask diegobruegger-prog/tap/cablepeek
+brew install --cask zufolo441/tap/cablepeek-intel
 ```
 
-## Good to know
+Or download the DMG or PKG from the [releases](https://github.com/zufolo441/cablepeek/releases).
+Uninstall the original CablePeek first: both are called `CablePeek.app`.
+The app is not signed with a Developer ID: if macOS blocks it on first launch, go to
+**System Settings › Privacy & Security** and click **Open Anyway**.
 
-- Apple Silicon, macOS 14 or later. Liquid Glass on macOS 26, frosted glass before that.
-- The interface follows your preferred macOS language and supports English, German, French, Spanish, Japanese, Korean and Simplified Chinese. Corrections from native speakers are welcome.
-- **Not signed and not notarized.** The build has only an ad hoc signature, so macOS warns you on first launch. You can build it yourself instead.
-- Tested on a MacBook Pro with M2 Pro. Users report it working on a Mac mini with M4 Pro and a MacBook Pro with M6. Reports are welcome.
-- SD card slot (since 0.5): shows the speed of the card's bus mode, for example 100 MB/s for UHS-I SDR104, with a card icon instead of the bolt. That is the limit of the slot connection, a slow card can be slower.
-- Thunderbolt (since 0.5): shows the negotiated link speed, for example 40 Gb/s, when macOS reports it. Confirmed with a ThinkPad Thunderbolt 3 Dock (fix by [@odeemi](https://github.com/odeemi) in 0.8). If it only says "Thunderbolt", the value could not be read.
-- Hubs and docks (since 0.8): hover the card to see every device behind it with its own speed. A device is never shown faster than the hub link in front of it.
-- Charging (since 0.8): if the cable's chip allows less power than the charger offers, the card says the cable limits it, for example to 60 W.
-- USB-C power out: on supported Macs, the card shows how many watts the port is supplying next to the link speed, for example 480 Mb/s · 10.5 W. It updates once a second while visible. For a hub this is the whole port, and for a phone it includes power used by the phone itself.
-- Cable chip (since 0.12, by [@jarnail24](https://github.com/jarnail24)): the menu also shows whether the cable is active or passive and, for passive cables, its rough length from the chip's latency value.
-- Displays (since 0.12): plug in a monitor and the card shows its refresh rate, for example 60 Hz. If the display can do more at the same resolution, the card turns orange and says where to change it. Displays on HDMI are listed in the menu.
-- Edge markers (since 0.6, on by default since 0.7): a small glass mark stays at the screen edge next to every port in use, so you know where to hover. Turn them off with "Show edge markers" in the menu.
-- USB-A ports are not shown. On desktop Macs the card appears at the edge of the main screen.
-- Link speed depends on cable, plug and device. If the cable has a readable chip, CablePeek uses it. If it cannot tell what is slow, it says so.
-- Copy times are best-case estimates from the link speed, not measurements.
-- It reads port information, drive names and the pointer position. It does not open your files.
-- **Automatic updates are on by default.** Once a day, and shortly after launch, it asks GitHub for a newer release and installs it. Updates must carry an Ed25519 signature made with a key that is not on GitHub. Nothing about your Mac is sent, GitHub sees the request like any other. Turn it off in the menu. There is no other network use.
-- It ejects only when you click the button and never forces an eject.
-
-## Build
-
-Needs the Xcode command line tools with a macOS 26 SDK. With the macOS 27.2 SDK from the command line tools, `@State` does not compile (the SwiftUI macro plugin ships only with full Xcode). If Xcode is installed, `build.sh` uses it automatically when the command line tools are selected.
+## Building from source
 
 ```sh
-./build.sh
+./build.sh            # universal; ARCH=x86_64 or ARCH=arm64 for one architecture
 open CablePeek.app
 ```
 
-For bug reports, choose **Copy diagnostics** in the menu (since 0.9) and paste the text into an issue. It lists your ports, devices, Mac model and macOS version, including drive names but no serial numbers. `CablePeek.app/Contents/MacOS/CablePeek --dump` prints the same.
+Releases: `./scripts/pubblica.sh` (DMG, PKG, signed update, Homebrew cask; `--prova` for a dry run).
+The update signing key is in the maintainer's Keychain, not in the repository (see `scripts/firma-aggiornamento.swift`).
 
-## How it works
+## Help wanted: Intel Macs
 
-CablePeek reads the IORegistry for the port position (`port-location`), the USB link speed (`UsbLinkSpeed`), the cable's e-marker data, the SD card mode (`AppleSDXCSlot`) and the Thunderbolt lane speed (`IOThunderboltPort`). Ejecting uses DiskArbitration. Charging power into the Mac comes from `IOPortFeaturePowerSource`, contributed by [@MohammadAG](https://github.com/MohammadAG). For power out, CablePeek matches the port controller to an AppleSMC channel by UUID and multiplies measured volts by amps. If unavailable, it leaves the value out.
+Port positions are known only for the MacBook 12" 2017 (MacBook10,1). If you have another Intel Mac with Sonoma,
+plug in a drive, choose **Copy diagnostics** in the menu, write which physical port you used and
+[open an issue](https://github.com/zufolo441/cablepeek/issues).
 
-## Contributing
+## Credits and license
 
-Bug reports and pull requests are welcome, see [CONTRIBUTING.md](CONTRIBUTING.md).
+CablePeek is by [diegobruegger-prog](https://github.com/diegobruegger-prog/cablepeek), MIT license (see [LICENSE](LICENSE)).
+Intel support, Italian translation and releases of this fork: Francesco Consumi.
+If this fork helps you, you can [buy me a coffee](https://buymeacoffee.com/zufolo441);
+to support the original app, [buy its author one](https://buymeacoffee.com/diegoespresso).
 
-For deeper cable and power diagnostics, use [WhatCable](https://github.com/darrylmorley/whatcable).
-
-## 中文
-
-CablePeek 是一款免费开源的 Mac 菜单栏应用（Apple Silicon，macOS 14+）。插入 USB-C 线缆、硬盘或充电器后，它会在屏幕边缘、紧挨着对应接口的位置显示实际协商的速度（例如 480 Mb/s 或 10 Gb/s）或充电功率，一眼看出哪根线只是 USB 2。下载：[Releases](https://github.com/diegobruegger-prog/cablepeek/releases/latest)，或 `brew install --cask diegobruegger-prog/tap/cablepeek`。
-
-Built with help from Claude. MIT license. Not affiliated with Apple.
-
-CablePeek is free. If it helps, you can [buy me a coffee](https://buymeacoffee.com/diegoespresso).
+Not affiliated with Apple.
