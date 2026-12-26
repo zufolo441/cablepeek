@@ -16,7 +16,7 @@ if [[ -z $DEVELOPER_DIR && $(xcode-select -p 2>/dev/null) == */CommandLineTools 
   [[ -z $X && -d /Applications/Xcode.app ]] && X=/Applications/Xcode.app
   [[ -n $X ]] && export DEVELOPER_DIR=$X/Contents/Developer && echo "Building with $X"
 fi
-swiftc -O -swift-version 5 -parse-as-library -target arm64-apple-macos14.0 Sources/*.swift -o $A/MacOS/CablePeek
+swiftc -O -swift-version 5 -parse-as-library -target ${ARCH:-$(uname -m)}-apple-macos14.0 Sources/*.swift -o $A/MacOS/CablePeek
 # With a Developer ID certificate in the keychain: real signature with hardened runtime (needed for notarization). Otherwise ad hoc.
 ID=$(security find-identity -v -p codesigning | sed -n 's/.*"\(Developer ID Application: .*\)"/\1/p' | head -1)
 if [[ -n $ID ]]; then

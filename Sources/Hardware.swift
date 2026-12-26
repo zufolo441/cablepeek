@@ -325,6 +325,43 @@ enum Hardware {
         if let path, let r = path.range(of: "/Port-USB-C@", options: .backwards), let n = Int(path[r.upperBound...]) { return n }
         return number?.first.map(Int.init)
     }
+    /// Intel Macs report only the USB generation ("Device Speed"), not UsbLinkSpeed.
+    static func deviceSpeed(_ v: Any?) -> Double? {
+        guard let i = (v as? NSNumber)?.intValue else { return nil }
+        return [1.5e6, 1.2e7, 4.8e8, 5e9, 1e10, 2e10][safe: i]
+    }
+    /// Physical position of the USB-C ports on Intel Macs, in locationID order. Only verified models.
+    static let intelLocations: [String: [String]] = [
+        "MacBook10,1": ["left"],   // 12" MacBook 2017, single port (verified 26.12.2026)
+    ]
+    /// Intel Macs: USB-C ports from the XHCI root ports. Each connector has a USB 2 (HS) and a USB 3 (SS) port with no
+    /// link between them in the registry; on each controller the n-th HS port is paired with the n-th SS port.
+    /// Returns root-port locationID -> port number. UsbConnector: 3 is what MacBook10,1 reports for its USB-C port;
+    /// 8-10 are the ACPI Type-C values. 255 = internal.
+    static func intelPorts(_ ports: inout [Int: PortState]) -> [UInt32: Int] {
+        var hs: [UInt32: [UInt32]] = [:], ss: [UInt32: [UInt32]] = [:]
+        each("AppleUSBHostPort") { e in
+            guard let c = (prop(e, "UsbConnector") as? NSNumber)?.intValue, [3, 8, 9, 10].contains(c),
+                  let l = (prop(e, "locationID") as? NSNumber)?.uint32Value else { return }
+            if IOObjectConformsTo(e, "AppleUSB30XHCIPort") != 0 { ss[l >> 24, default: []].append(l) } else { hs[l >> 24, default: []].append(l) }
+        }
+        var size = 0; sysctlbyname("hw.model", nil, &size, nil, 0)
+        var raw = [CChar](repeating: 0, count: max(size, 1)); sysctlbyname("hw.model", &raw, &size, nil, 0)
+        let places = intelLocations[String(cString: raw)] ?? []
+        var map: [UInt32: Int] = [:], n = 0
+        for b in Set(hs.keys).union(ss.keys).sorted() {
+            let s = (ss[b] ?? []).sorted(), h = (hs[b] ?? []).sorted()
+            for i in 0..<max(s.count, h.count) {
+                n += 1
+                var p = PortState(number: n)
+                p.location = places[safe: n - 1] ?? ""
+                ports[n] = p
+                if let l = s[safe: i] { map[l] = n }
+                if let l = h[safe: i] { map[l] = n }
+            }
+        }
+        return map
+    }
     static func scan() -> [PortState] {
         var ports: [Int: PortState] = [:]
         each("IOPort") { e in
@@ -387,19 +424,36 @@ enum Hardware {
         }
         // Some Macs (first seen on MacBook Neo, Mac17,5) show no contract at the port. macOS still knows the adapter;
         // use it only when no port has a charger and a single port is in use, so there is no guessing.
+        // Intel Macs have no IOPort: the ports come from the XHCI root ports instead, keyed by full locationID.
+        let intel = ports.isEmpty ? intelPorts(&ports) : [:]
         var bus: [UInt32: Int] = [:]
-        each("AppleUSBHostPort") { e in
-            guard let l = (prop(e, "locationID") as? NSNumber)?.uint32Value,
-                  let n = usbPort(path: prop(e, "UsbIOPort") as? String, number: prop(e, "usb-c-port-number") as? Data) else { return }
-            bus[l >> 24] = n
+        if intel.isEmpty {
+            each("AppleUSBHostPort") { e in
+                guard let l = (prop(e, "locationID") as? NSNumber)?.uint32Value,
+                      let n = usbPort(path: prop(e, "UsbIOPort") as? String, number: prop(e, "usb-c-port-number") as? Data) else { return }
+                bus[l >> 24] = n
+            }
         }
         let m = mounts()
+        var sessions: [Int: [String]] = [:]
         each("IOUSBHostDevice") { e in
-            guard let l = (prop(e, "locationID") as? NSNumber)?.uint32Value, let n = bus[l >> 24],
-                  let s = (prop(e, "UsbLinkSpeed") as? NSNumber)?.doubleValue else { return }
+            guard let l = (prop(e, "locationID") as? NSNumber)?.uint32Value,
+                  // Bus byte plus first nibble = the root port the device (or its hub) hangs on.
+                  let n = intel.isEmpty ? bus[l >> 24] : intel[l & 0xFFF0_0000],
+                  let s = (prop(e, "UsbLinkSpeed") as? NSNumber)?.doubleValue ?? deviceSpeed(prop(e, "Device Speed")) else { return }
             let name = prop(e, "USB Product Name") as? String ?? L("USB-Gerät", "USB device", "USB 设备")
             let hub = (prop(e, "bDeviceClass") as? NSNumber)?.intValue == 9
             ports[n]?.devices.append(Device(name: name, bps: s, volumes: volumes(e, m), loc: l, hub: hub))
+            if !intel.isEmpty, l & 0x000F_FFFF == 0, let id = prop(e, "sessionID") as? NSNumber { sessions[n, default: []].append(id.stringValue) }
+        }
+        // Intel: a port is in use when a device hangs on it; a new session ID means it was replugged.
+        for (n, p) in ports where !intel.isEmpty && !p.devices.isEmpty {
+            ports[n]?.active = true
+            ports[n]?.uuid = (sessions[n] ?? []).sorted().joined(separator: ",")
+        }
+        // Intel Mac with a single USB-C port: a connected adapter can only be on it.
+        if intel.count <= 2, Set(intel.values).count == 1, let n = intel.values.first, ports[n]?.active == false, adapter() != nil {
+            ports[n]?.active = true; ports[n]?.uuid = "power"
         }
         // Behind a hub, a device is never faster than the links between it and the Mac.
         for (n, p) in ports where p.devices.count > 1 {
@@ -429,3 +483,5 @@ enum Hardware {
         return ports.values.sorted { ($0.magsafe ? 0 : 1, $0.number) < ($1.magsafe ? 0 : 1, $1.number) }
     }
 }
+
+extension Array { subscript(safe i: Int) -> Element? { indices.contains(i) ? self[i] : nil } }

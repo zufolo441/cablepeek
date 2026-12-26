@@ -98,8 +98,13 @@ struct Card: View {
 struct Hint: View {
     var body: some View {
         Group {
+            // glassEffect needs the macOS 26 SDK (Swift 6.2); older toolchains, e.g. Xcode 16 on Intel Macs, use the material.
+            #if compiler(>=6.2)
             if #available(macOS 26, *) { Capsule().fill(.white.opacity(0.08)).glassEffect(.regular, in: .capsule) }
             else { Capsule().fill(.ultraThinMaterial) }
+            #else
+            Capsule().fill(.ultraThinMaterial)
+            #endif
         }
         // Outlined in light and dark so it stays visible on any background.
         .overlay(Capsule().strokeBorder(.white.opacity(0.45), lineWidth: 0.5).padding(0.5))
@@ -115,8 +120,14 @@ struct Glass: ViewModifier {
     @Environment(\.plainGlass) var plain
     func body(content: Content) -> some View {
         if plain { content.background(Color(white: 0.16).opacity(0.92), in: RoundedRectangle(cornerRadius: 20)).environment(\.colorScheme, .dark) }
-        else if #available(macOS 26, *) { content.glassEffect(.regular, in: .rect(cornerRadius: 20)) }
-        else { content.background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 20)) }
+        else {
+            #if compiler(>=6.2)
+            if #available(macOS 26, *) { content.glassEffect(.regular, in: .rect(cornerRadius: 20)) }
+            else { content.background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 20)) }
+            #else
+            content.background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 20))
+            #endif
+        }
     }
 }
 
