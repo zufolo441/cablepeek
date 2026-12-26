@@ -540,6 +540,7 @@ struct Glass: ViewModifier {
                       "检查更新（当前版本 \(Update.current)）")
         m.addItem(withTitle: check, action: #selector(updates), keyEquivalent: "").target = self
         m.addItem(withTitle: L("Diagnose kopieren", "Copy diagnostics", "复制诊断信息"), action: #selector(copyDiagnostics), keyEquivalent: "").target = self
+        Guide.addItem(to: m, target: self)   // fork: online guide, see Guide.swift
         m.addItem(withTitle: L("Kaffee spendieren", "Buy me a coffee", "请我喝杯咖啡"), action: #selector(coffee), keyEquivalent: "").target = self
         m.addItem(withTitle: L("Beenden", "Quit", "退出"), action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
     }

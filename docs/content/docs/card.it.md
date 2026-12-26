@@ -39,5 +39,6 @@ Sono elencati anche i monitor esterni, con la frequenza di aggiornamento. Poi:
 | **Mostra segni sul bordo** | Attiva o disattiva i segni sul bordo |
 | **Cerca aggiornamenti** | Controlla subito |
 | **Copia diagnostica** | Copia un rapporto per le segnalazioni (vedi [Diagnostica](../troubleshooting)) |
+| **Guida utente** | Apre questa guida, in italiano se è la lingua di macOS |
 | **Offrimi un caffè** | Sostiene questa edizione (supporto Intel, release) |
 | **Esci** | Chiude CablePeek |

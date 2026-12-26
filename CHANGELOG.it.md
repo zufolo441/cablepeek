@@ -14,5 +14,6 @@ Basata su CablePeek 0.16.
 - Interfaccia in italiano
 - Aggiornamenti automatici dalle release di questo fork, firmati con una chiave propria; identificativo del bundle `eu.zacware.CablePeek`
 - Si compila con Xcode 16 (Liquid Glass solo se compilata con Xcode 26)
+- Nuova voce di menu "Guida utente" che apre la guida online (in italiano se macOS è in italiano)
 - "Copia diagnostica" apre le segnalazioni su questo repository; "Offrimi un caffè" sostiene questo fork
 - Guida utente in inglese e italiano su <https://zufolo441.github.io/cablepeek/>, cask Homebrew `zufolo441/tap/cablepeek-intel`

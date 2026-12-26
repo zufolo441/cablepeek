@@ -38,7 +38,7 @@ hint() {
         build.sh) echo "tieni la versione del fork (vedi sotto), il bundle ID eu.zacware.CablePeek e la build universale (ciclo su ARCH + lipo)" ;;
         Sources/Update.swift) echo "tieni SEMPRE publicKey e indirizzi del fork (zufolo441/cablepeek): con quelli dell'originale l'app installerebbe le sue build solo Apple Silicon" ;;
         Sources/Hardware.swift) echo "unisci le modifiche dell'originale con il ramo Intel (intelPorts, deviceSpeed, intel[…]) e la riga case \"it\" in L()" ;;
-        Sources/App.swift) echo "tieni i blocchi #if compiler(>=6.2) attorno a glassEffect e i link a zufolo441 (segnalazioni, caffè)" ;;
+        Sources/App.swift) echo "tieni i blocchi #if compiler(>=6.2) attorno a glassEffect, i link a zufolo441 (segnalazioni, caffè) e la riga Guide.addItem nel menu" ;;
         Sources/Strings.swift) echo "prendi la versione dell'originale (git checkout --theirs $1), poi traduci i testi nuovi in StringsIT.swift" ;;
         README.md|.github/FUNDING.yml) echo "tieni la versione del fork: git checkout --ours $1" ;;
         .gitignore) echo "unisci: tieni le righe del fork (!/scripts/, !/README.it.md, !/CHANGELOG*.md)" ;;
@@ -126,6 +126,7 @@ GLASS=$(cat Sources/*.swift | grep -c 'glassEffect(' || true)
 GATES=$(cat Sources/*.swift | grep -c '#if compiler(>=6.2)' || true)
 [ "$GLASS" -le "$GATES" ] && ok "glassEffect protetto per Xcode 16 ($GLASS)" \
     || male "$GLASS glassEffect ma $GATES #if compiler(>=6.2): racchiudi i nuovi, o con Xcode 16 non compila"
+grep -q 'Guide.addItem(to: m, target: self)' Sources/App.swift && ok "voce di menu della guida" || male "Sources/App.swift: manca Guide.addItem(to: m, target: self) nel menu (vedi Guide.swift)"
 grep -q 'buymeacoffee.com/zufolo441' Sources/App.swift && ok "caffè a zufolo441" || male "Sources/App.swift: il link del caffè non è più zufolo441"
 grep -q 'github.com/zufolo441/cablepeek/issues' Sources/App.swift && ok "segnalazioni su zufolo441/cablepeek" || male "Sources/App.swift: le segnalazioni non vanno più a zufolo441/cablepeek"
 

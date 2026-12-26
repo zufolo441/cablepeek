@@ -39,5 +39,6 @@ External displays are listed too, with their refresh rate. Then:
 | **Show edge markers** | Turns the edge markers on or off |
 | **Check for updates** | Checks right away |
 | **Copy diagnostics** | Copies a report for bug reports (see [Diagnostics](../troubleshooting)) |
+| **User guide** | Opens this guide, in Italian if that is your macOS language |
 | **Buy me a coffee** | Supports this edition (Intel support, releases) |
 | **Quit** | Quits CablePeek |
