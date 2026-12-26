@@ -46,6 +46,12 @@ open CablePeek.app
 Releases: `./scripts/pubblica.sh` (DMG, PKG, signed update, Homebrew cask; `--prova` for a dry run).
 The update signing key is in the maintainer's Keychain, not in the repository (see `scripts/firma-aggiornamento.swift`).
 
+## Keeping up with the original
+
+`./scripts/aggiorna-da-originale.sh` brings in new versions of the original: `main` stays an exact copy of it,
+`intel-support` gets it merged in, then it checks this fork's parts, the Italian translation and the build.
+On conflicts it says what to keep in each file; after resolving them, run it again with `--controlli`.
+
 ## Help wanted: Intel Macs
 
 Port positions are known only for the MacBook 12" 2017 (MacBook10,1). If you have another Intel Mac with Sonoma,

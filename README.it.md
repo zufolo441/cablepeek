@@ -46,6 +46,12 @@ open CablePeek.app
 Release: `./scripts/pubblica.sh` (DMG, PKG, aggiornamento firmato, cask Homebrew; `--prova` per una prova senza pubblicare).
 La chiave di firma degli aggiornamenti sta nel Portachiavi di chi pubblica, non nel repository (vedi `scripts/firma-aggiornamento.swift`).
 
+## Restare allineati all'originale
+
+`./scripts/aggiorna-da-originale.sh` porta nel fork le nuove versioni dell'originale: `main` resta una copia esatta
+dell'originale, `intel-support` le riceve con un merge, poi lo script controlla le parti del fork, la traduzione italiana
+e la compilazione. In caso di conflitti dice cosa tenere in ogni file; dopo averli risolti, rilancialo con `--controlli`.
+
 ## Cerco aiuto: Mac Intel
 
 La posizione delle porte è nota solo per il MacBook 12" 2017 (MacBook10,1). Se hai un altro Mac Intel con Sonoma,
