@@ -64,7 +64,7 @@ markup:
 
 params:
   # Versione dell'app descritta dalla guida: aggiornala insieme a CFBundleShortVersionString in build.sh.
-  appVersion: "0.16.1"
+  appVersion: "0.16.2"
   description: CablePeek – USB-C link speed and charging power next to the port, on Intel and Apple Silicon Macs.
   navbar:
     displayTitle: true

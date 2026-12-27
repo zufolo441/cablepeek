@@ -38,7 +38,7 @@ alimenta un dispositivo mostra quanti watt fornisce, aggiornati ogni secondo.
 - **Monitor**: la frequenza di aggiornamento, per esempio 60 Hz. Se il monitor può fare di più alla stessa risoluzione,
   la scheda diventa arancione e ti dice dove cambiarla.
 
-Le porte USB-A non vengono mostrate.
+Le porte USB-A non vengono mostrate, tranne sui Mac Intel senza USB-C (vedi [Mac Intel](../intel)).
 
 {{< callout type="warning" >}}
 Sui Mac Intel non tutto questo è disponibile: vedi [Mac Intel](../intel).

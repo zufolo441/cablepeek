@@ -17,6 +17,7 @@ Questa edizione aggiunge un percorso separato per i **Mac Intel con macOS 14 Son
 | Monitor | ✅ | Frequenza di aggiornamento e suggerimento |
 | Potenza di ricarica | ⚠️ | Solo sui Mac con **una** porta USB-C (per esempio MacBook 12"); non per porta sui Mac che ne hanno di più |
 | Posizione della porta | ⚠️ | Nota solo per i modelli verificati; altrimenti la scheda compare a sinistra |
+| Porte USB-A | ✅ | Compaiono come "USB-A 1", "USB-A 2"… sui Mac Intel senza USB-C (non su Apple Silicon, come nell'originale) |
 | Velocità Thunderbolt | ❌ | Non ancora: i dispositivi Thunderbolt compaiono come USB, o non compaiono |
 | Chip del cavo (velocità, attivo/passivo, lunghezza) | ❌ | Su Intel macOS non lo rende disponibile |
 | Potenza fornita dalla porta | ❌ | Non disponibile su Intel |
@@ -26,10 +27,11 @@ Questa edizione aggiunge un percorso separato per i **Mac Intel con macOS 14 Son
 | Modello | Porte | Posizione | Provato con |
 |---|---|---|---|
 | MacBook 12" 2017 (MacBook10,1) | 1 USB-C | sinistra | chiavetta, hub USB, caricatore tramite l'hub |
+| Mac mini 2014 (Macmini7,1) | 4 USB-A | USB-A 1–4 da sinistra a destra, visto da dietro | chiavette USB 3 e USB 2 |
 
-Gli altri Mac Intel che supportano Sonoma (MacBook Pro e MacBook Air dal 2018, iMac dal 2019, iMac Pro,
-Mac mini 2018, Mac Pro 2019) dovrebbero mostrare la velocità, ma la posizione delle porte non è ancora nota.
-Su iMac e Mac mini anche le porte USB-A potrebbero comparire come porte.
+Gli altri Mac Intel con macOS 14 o successivo dovrebbero mostrare la velocità, ma la posizione delle porte non è ancora nota.
+Sui Mac desktop che hanno sia USB-C sia USB-A (iMac dal 2017, iMac Pro, Mac mini 2018, Mac Pro 2019) la distinzione
+tra le due non è ancora verificata: una porta potrebbe avere il nome sbagliato.
 
 {{< callout type="info" >}}
 Hai uno di questi Mac? Collega un disco, scegli **Copia diagnostica** nel menu, scrivi quale porta fisica

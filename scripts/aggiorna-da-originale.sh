@@ -37,7 +37,7 @@ hint() {
     case "$1" in
         build.sh) echo "tieni la versione del fork (vedi sotto), il bundle ID eu.zacware.CablePeek e la build universale (ciclo su ARCH + lipo)" ;;
         Sources/Update.swift) echo "tieni SEMPRE publicKey e indirizzi del fork (zufolo441/cablepeek): con quelli dell'originale l'app installerebbe le sue build solo Apple Silicon" ;;
-        Sources/Hardware.swift) echo "unisci le modifiche dell'originale con il ramo Intel (intelPorts, deviceSpeed, intel[…]) e la riga case \"it\" in L()" ;;
+        Sources/Hardware.swift) echo "unisci le modifiche dell'originale con le chiamate al ramo Intel (intelPorts, intelFinish, deviceSpeed, intel[…]), usbA in PortState/place e la riga case \"it\" in L()" ;;
         Sources/App.swift) echo "tieni i blocchi #if compiler(>=6.2) attorno a glassEffect, i link a zufolo441 (segnalazioni, caffè) e la riga Guide.addItem nel menu" ;;
         Sources/Strings.swift) echo "prendi la versione dell'originale (git checkout --theirs $1), poi traduci i testi nuovi in StringsIT.swift" ;;
         README.md|.github/FUNDING.yml) echo "tieni la versione del fork: git checkout --ours $1" ;;
@@ -121,7 +121,9 @@ else
     echo "  – chiave del Portachiavi non disponibile su questo Mac: controllo della chiave saltato"
 fi
 grep -q 'case "it": return Italian.translate(en)' Sources/Hardware.swift && ok "italiano collegato in L()" || male "Sources/Hardware.swift: manca case \"it\" in L()"
-grep -q 'intelPorts(&ports)' Sources/Hardware.swift && ok "ramo Intel in scan()" || male "Sources/Hardware.swift: scan() non chiama più intelPorts"
+grep -q 'intelPorts(&ports)' Sources/Hardware.swift && grep -q 'intelFinish(&ports' Sources/Hardware.swift && ok "ramo Intel in scan()" || male "Sources/Hardware.swift: scan() non chiama più intelPorts/intelFinish (vedi Intel.swift)"
+grep -q 'if let usbA { return "USB-A' Sources/Hardware.swift && ok "nome delle porte USB-A" || male "Sources/Hardware.swift: manca usbA in PortState/place (vedi Intel.swift)"
+grep -q 'deviceName(e) ?? L(' Sources/Hardware.swift && ok "nome dei dispositivi senza nome" || male "Sources/Hardware.swift: il nome del dispositivo non usa più deviceName(e) (vedi Intel.swift)"
 GLASS=$(cat Sources/*.swift | grep -c 'glassEffect(' || true)
 GATES=$(cat Sources/*.swift | grep -c '#if compiler(>=6.2)' || true)
 [ "$GLASS" -le "$GATES" ] && ok "glassEffect protetto per Xcode 16 ($GLASS)" \

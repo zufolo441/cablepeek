@@ -38,7 +38,7 @@ supplies power to a device shows how many watts it delivers, updated once a seco
 - **Displays**: the refresh rate, for example 60 Hz. If the display can do more at the same resolution, the card
   turns orange and tells you where to change it.
 
-USB-A ports are not shown.
+USB-A ports are not shown, except on Intel Macs without USB-C (see [Intel Macs](../intel)).
 
 {{< callout type="warning" >}}
 On Intel Macs not all of this is available: see [Intel Macs](../intel).
