@@ -54,6 +54,24 @@ if [ "$PROVA" = 0 ]; then
     gh repo view "$TAP_REPO" >/dev/null || { echo "Repository $TAP_REPO non raggiungibile." >&2; exit 1; }
 fi
 
+# ---------- Commit da cui si pubblica ----------
+# Il tag della release va su questo commit: senza --target, gh lo creerebbe sul ramo principale del repo
+# (main, che è la copia dell'originale) e il tag e il "Source code" della release non conterrebbero il fork.
+COMMIT=$(git rev-parse HEAD)
+if [ -n "$(git status --porcelain --untracked-files=no)" ]; then
+    echo "⚠︎ Ci sono modifiche senza commit: la build le include, il tag $COMMIT no."
+    [ "$PROVA" = 1 ] || { read -r -p "Continuare lo stesso? [s/N] " R; [[ "$R" =~ ^[sS]$ ]] || exit 1; }
+fi
+APP_REMOTE=$(git remote -v | awk -v r="github.com[/:]$APP_REPO(\\\\.git)?$" '$2 ~ r {print $1; exit}')
+if [ "$PROVA" = 0 ]; then
+    [ -n "$APP_REMOTE" ] || { echo "Nessun remoto git punta a $APP_REPO." >&2; exit 1; }
+    git fetch -q "$APP_REMOTE"
+    if ! git branch -r --contains "$COMMIT" | grep -q " $APP_REMOTE/"; then
+        echo "Il commit $(git rev-parse --short HEAD) non è ancora su $APP_REPO: fai prima  git push $APP_REMOTE $(git branch --show-current)" >&2
+        exit 1
+    fi
+fi
+
 # ---------- 1. Build ----------
 "$ROOT/scripts/crea-distribuzione.sh"
 
@@ -120,7 +138,7 @@ EOF
 [ -n "$NOTE" ] || NOTE="CablePeek $VERSION (Intel + Apple Silicon)"
 
 echo
-echo "Versione:  $VERSION  (tag $TAG)"
+echo "Versione:  $VERSION  (tag $TAG sul commit $(git rev-parse --short HEAD), $(git branch --show-current))"
 echo "Release:   https://github.com/$APP_REPO/releases/tag/$TAG"
 echo "Allegati:  $(basename "$DMG"), $(basename "$PKG"), $(basename "$ZIP"), $(basename "$FEED")"
 echo "Cask:      $TAP_REPO › Casks/$CASK_NAME.rb  (sha256 $SHA256)"
@@ -143,7 +161,7 @@ read -r -p "Pubblicare? [s/N] " RISPOSTA
 # --latest: l'aggiornamento automatico legge i file da releases/latest.
 echo "▸ Creazione della release ${TAG}…"
 gh release create "$TAG" "$DMG" "$PKG" "$ZIP" "$FEED" \
-    --repo "$APP_REPO" --title "CablePeek $VERSION" --notes "$NOTE" --latest
+    --repo "$APP_REPO" --title "CablePeek $VERSION" --notes "$NOTE" --latest --target "$COMMIT"
 
 # Il DMG deve essere scaricabile prima di aggiornare il cask.
 URL="https://github.com/$APP_REPO/releases/download/$TAG/CablePeek-$VERSION.dmg"
