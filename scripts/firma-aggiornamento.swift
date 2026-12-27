@@ -30,6 +30,11 @@ func fail(_ s: String) -> Never { FileHandle.standardError.write((s + "\n").data
 
 func privateKey() -> Curve25519.Signing.PrivateKey {
     let (status, b64) = security(["find-generic-password", "-s", service, "-w"])
+    // 36 = errSecInteractionNotAllowed: la voce c'è ma il Portachiavi è bloccato e non si può chiedere la password
+    // (sessione SSH, tmux, processo senza interfaccia grafica).
+    if status == 36 {
+        fail("Portachiavi bloccato: sbloccalo con  security unlock-keychain ~/Library/Keychains/login.keychain-db  e riprova.")
+    }
     guard status == 0, let raw = Data(base64Encoded: b64) else {
         fail("Chiave non trovata nel Portachiavi (servizio \(service)). Creala con:  swift scripts/firma-aggiornamento.swift genera")
     }

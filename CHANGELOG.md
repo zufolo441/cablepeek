@@ -16,4 +16,4 @@ Based on CablePeek 0.16.
 - Builds with Xcode 16 (Liquid Glass only when built with Xcode 26)
 - New menu item "User guide" that opens the online guide (in Italian when macOS is set to Italian)
 - "Copy diagnostics" opens issues on this repository; "Buy me a coffee" supports this fork
-- User guide in English and Italian at <https://zufolo441.github.io/cablepeek/>, Homebrew cask `zufolo441/tap/cablepeek-intel`
+- User guide in English and Italian at <https://zufolo441.github.io/cablepeek/>, Homebrew cask `zufolo441/tap/cablepeek-universal`

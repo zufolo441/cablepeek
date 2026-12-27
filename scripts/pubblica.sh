@@ -102,7 +102,7 @@ cask "$CASK_NAME" do
 
   # L'app si aggiorna da sola dalle release di $APP_REPO.
   auto_updates true
-  depends_on macos: ">= $MACOS_SYM"
+  depends_on macos: $MACOS_SYM
 
   app "CablePeek.app"
 

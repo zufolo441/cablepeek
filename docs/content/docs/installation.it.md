@@ -11,10 +11,10 @@ weight: 1
 ## Con Homebrew (consigliato)
 
 ```sh
-brew install --cask zufolo441/tap/cablepeek-intel
+brew install --cask zufolo441/tap/cablepeek-universal
 ```
 
-L'app si aggiorna da sola (vedi [Aggiornamenti](../updates)); funziona anche `brew upgrade --cask cablepeek-intel`.
+L'app si aggiorna da sola (vedi [Aggiornamenti](../updates)); funziona anche `brew upgrade --cask cablepeek-universal`.
 
 {{< callout type="warning" >}}
 Se hai installato il CablePeek originale (`brew install --cask diegobruegger-prog/tap/cablepeek`),
@@ -50,4 +50,4 @@ open CablePeek.app
 
 ## Disinstallazione
 
-Esci da CablePeek dal suo menu e trascinala nel Cestino (oppure `brew uninstall --cask cablepeek-intel`).
+Esci da CablePeek dal suo menu e trascinala nel Cestino (oppure `brew uninstall --cask cablepeek-universal`).

@@ -19,4 +19,4 @@ This edition updates only from its own releases. It never installs the original 
 are for Apple Silicon only.
 {{< /callout >}}
 
-With Homebrew you can also update with `brew upgrade --cask cablepeek-intel`.
+With Homebrew you can also update with `brew upgrade --cask cablepeek-universal`.

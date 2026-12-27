@@ -28,7 +28,7 @@ Questo fork aggiunge il **supporto ai Mac Intel** (macOS 14 Sonoma o successivo)
 ## Installazione
 
 ```sh
-brew install --cask zufolo441/tap/cablepeek-intel
+brew install --cask zufolo441/tap/cablepeek-universal
 ```
 
 Oppure scarica il DMG o il PKG dalle [release](https://github.com/zufolo441/cablepeek/releases).
